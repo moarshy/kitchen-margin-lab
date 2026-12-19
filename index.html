@@ -124,7 +124,7 @@
       display: grid;
       grid-template-columns: 0.96fr 1.04fr;
       gap: 20px;
-      align-items: start;
+      align-items: stretch;
     }
 
     @media (max-width: 840px) {
@@ -136,6 +136,8 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 22px;
+      display: flex;
+      flex-direction: column;
     }
 
     /* Presets */
@@ -340,7 +342,7 @@
 
     /* Collapsible tax note */
     details.tax-note {
-      margin-top: 6px;
+      margin-top: auto;
       border-top: 1px solid var(--border);
       padding-top: 12px;
       font-size: 12px;
@@ -402,11 +404,12 @@
 
     .kpi-label {
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       color: var(--muted);
+      white-space: nowrap;
     }
 
     .status-pill {
@@ -579,6 +582,7 @@
 
     /* Minimal CTA Panel */
     .cta {
+      margin-top: auto;
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(14, 18, 27, 0.95));
       border: 1.5px solid rgba(16, 185, 129, 0.6);
       border-radius: 14px;
@@ -586,7 +590,7 @@
     }
 
     .cta h3 {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       letter-spacing: -0.01em;
       margin-bottom: 4px;
@@ -980,7 +984,7 @@
         ctaBtn.href = "https://www.instagram.com/kitchenmarginlab.my/";
         copyBtn.style.display = "none";
       } else {
-        ctaTitle.textContent = `Running ${selectedOutletsLabel}? Audit all 22 leaks in 10 days`;
+        ctaTitle.textContent = `${selectedOutletsLabel}? Audit 22 margin leaks in 10 days`;
         ctaBody.textContent = "Read-only POS, supplier & AutoCount check by InsourceData.";
         ctaBtn.textContent = 'DM "LEAK" on Instagram →';
         ctaBtn.href = "https://ig.me/m/kitchenmarginlab.my";
