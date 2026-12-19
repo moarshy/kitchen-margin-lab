@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Malaysian GrabFood &amp; 8% SST True Margin Calculator — Kitchen Margin Lab</title>
+  <meta name="description" content="Model true per-dish Malaysian delivery profit after food cost, packaging, platform commission (+8% SST), and promo co-funding — powered by InsourceData." />
+  <meta property="og:title" content="Malaysian GrabFood &amp; 8% SST True Margin Calculator — Kitchen Margin Lab" />
+  <meta property="og:description" content="Is your #1 GrabFood bestseller quietly losing money? Check your true per-dish delivery margin and chain-wide monthly gap in 60 seconds." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181c26;
+      --card-deep: #0b0e14;
+      --grid: #1f2636;
+      --border: #2e384d;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --soft: #64748b;
+      --coral: #f45d48;
+      --coral-soft: rgba(244, 93, 72, 0.14);
+      --sage: #10b981;
+      --sage-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --sans: "Avenir Next", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 40px 40px;
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 28px 16px 64px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge {
+      background: var(--sage);
+      color: #05140e;
+      font-family: var(--mono);
+      font-weight: 900;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .brand-title {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .hero {
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 4.2vw, 42px);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    h1 span { color: var(--coral); }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 720px;
+      font-size: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 6px 6px 0 var(--card-deep);
+    }
+
+    .card-title {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .preset-btn {
+      background: var(--card-deep);
+      color: var(--muted);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .preset-btn:hover, .preset-btn.active {
+      border-color: var(--sage);
+      color: var(--ink);
+      background: var(--sage-soft);
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .field-val {
+      font-family: var(--mono);
+      color: var(--amber);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--soft);
+      margin-top: 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--sage);
+      cursor: pointer;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      background: var(--card-deep);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    input[type="number"]:focus, select:focus {
+      border-color: var(--sage);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--card-deep);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .stat-box.danger {
+      border-color: var(--coral);
+      background: var(--coral-soft);
+    }
+
+    .stat-box.good {
+      border-color: var(--sage);
+      background: var(--sage-soft);
+    }
+
+    .stat-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-big {
+      font-family: var(--mono);
+      font-size: 30px;
+      font-weight: 900;
+      line-height: 1.05;
+    }
+
+    .stat-sub {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .ledger {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 13px;
+      margin: 14px 0 18px;
+    }
+
+    .ledger td {
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .ledger td:last-child {
+      text-align: right;
+      font-weight: 800;
+    }
+
+    .ledger tr.total td {
+      border-top: 2px solid var(--border);
+      border-bottom: none;
+      padding-top: 12px;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .c-coral { color: var(--coral); }
+    .c-sage { color: var(--sage); }
+    .c-amber { color: var(--amber); }
+
+    .callout {
+      border-radius: 12px;
+      padding: 16px 18px;
+      border: 2px solid var(--amber);
+      background: var(--amber-soft);
+      margin-bottom: 18px;
+    }
+
+    .callout-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 4px;
+    }
+
+    .callout-body {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .cta-panel {
+      background: var(--card-deep);
+      border: 2px solid var(--sage);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 5px 5px 0 var(--sage);
+    }
+
+    .cta-panel h3 {
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .cta-panel p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .cta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .cta-pill {
+      display: inline-block;
+      background: var(--sage);
+      color: #05140e;
+      font-family: var(--mono);
+      font-weight: 900;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .cta-pill:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .cta-secondary {
+      display: inline-block;
+      background: transparent;
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .cta-secondary:hover {
+      border-color: var(--sage);
+      color: var(--sage);
+    }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--soft);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span class="badge">TOOL #001</span>
+        <div>
+          <div class="brand-title">KITCHEN MARGIN LAB · @KITCHENMARGINLAB.MY</div>
+          <div class="brand-sub">MALAYSIAN F&amp;B UNIT ECONOMICS · POWERED BY INSOURCEDATA</div>
+        </div>
+      </div>
+      <div class="brand-sub">ZERO-LOGIN CFO CALCULATOR</div>
+    </header>
+
+    <section class="hero">
+      <h1>Is Your #1 GrabFood Bestseller <span>Quietly Losing Money</span>?</h1>
+      <p>Model true per-dish Malaysian delivery profit after food cost, packaging, platform commission (+8% SST on commission), and promo co-funding—plus the exact delivery markup needed to match your dine-in margin.</p>
+    </section>
+
+    <div class="grid">
+      <!-- LEFT: INPUTS -->
+      <div class="card">
+        <div class="card-title">
+          <span>01 · Dish &amp; Platform Inputs</span>
+          <span>MYR (RM)</span>
+        </div>
+
+        <div class="preset-row">
+          <button class="preset-btn active" onclick="applyPreset('cafe', this)">KL Cafe Rice Bowl</button>
+          <button class="preset-btn" onclick="applyPreset('chicken', this)">Fried Chicken Set</button>
+          <button class="preset-btn" onclick="applyPreset('coffee', this)">Specialty Iced Latte</button>
+        </div>
+
+        <div class="row-2 field">
+          <div>
+            <div class="field-head"><label for="dinePrice">Dine-In Menu Price (RM)</label></div>
+            <input id="dinePrice" type="number" step="0.5" min="1" value="22.00" oninput="calc()" />
+          </div>
+          <div>
+            <div class="field-head"><label for="outlets">Active Outlets</label></div>
+            <select id="outlets" onchange="calc()">
+              <option value="1">1 Outlet (Single Cafe)</option>
+              <option value="4" selected>2 – 5 Outlets (Growing Chain)</option>
+              <option value="10">6 – 15 Outlets (Multi-Outlet)</option>
+              <option value="20">16+ Outlets / Central Kitchen</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="foodCostPct">Direct Food Cost (COGS % of Dine-In Price)</label>
+            <span class="field-val" id="foodCostPctVal">32% (RM 7.04)</span>
+          </div>
+          <input id="foodCostPct" type="range" min="15" max="55" step="1" value="32" oninput="calc()" />
+          <div class="hint">Typical MY casual dining/cafe target: 28–35% before uncosted modifiers.</div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="markupPct">Delivery Menu Markup (% above Dine-In)</label>
+            <span class="field-val" id="markupPctVal">+15% (RM 25.30)</span>
+          </div>
+          <input id="markupPct" type="range" min="0" max="45" step="1" value="15" oninput="calc()" />
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="commPct">Delivery Platform Commission (%)</label>
+            <span class="field-val" id="commPctVal">30% (+8% SST = 32.4% eff.)</span>
+          </div>
+          <input id="commPct" type="range" min="12" max="35" step="1" value="30" oninput="calc()" />
+          <div class="hint">Malaysia platform commissions carry 8% digital/service SST billed to merchants.</div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="promoPct">Merchant Promo / Voucher Co-Fund (%)</label>
+            <span class="field-val" id="promoPctVal">10%</span>
+          </div>
+          <input id="promoPct" type="range" min="0" max="30" step="1" value="10" oninput="calc()" />
+          <div class="hint">Stacking a 10–15% HotDeals / voucher co-fund is the #1 silent delivery margin killer.</div>
+        </div>
+
+        <div class="row-2 field">
+          <div>
+            <div class="field-head"><label for="packRm">Packaging / Cutlery (RM)</label></div>
+            <input id="packRm" type="number" step="0.1" min="0" value="1.40" oninput="calc()" />
+          </div>
+          <div>
+            <div class="field-head"><label for="monthlyQty">Delivery Orders / Outlet / Mo</label></div>
+            <input id="monthlyQty" type="number" step="50" min="10" value="450" oninput="calc()" />
+          </div>
+        </div>
+
+        <div class="hint">
+          <strong>MY Tax Note:</strong> For F&amp;B operators above RM 1.5M/yr, 6% F&amp;B Service Tax (and 10% dine-in service charge) are collected on top of menu price and remitted — they do not fund your food cost, whereas platform commissions, 8% commission SST, packaging, and promo co-funds come directly out of your gross profit.
+        </div>
+      </div>
+
+      <!-- RIGHT: CFO LEDGER OUTPUTS -->
+      <div class="card">
+        <div class="card-title">
+          <span>02 · Per-Dish &amp; Chain Margin Receipt</span>
+          <span id="statusBadge" class="c-coral">MARGIN ALERT</span>
+        </div>
+
+        <div class="compare-grid">
+          <div class="stat-box good">
+            <div class="stat-label">Dine-In Gross Profit</div>
+            <div class="stat-big c-sage" id="dineGp">RM 14.96</div>
+            <div class="stat-sub" id="dineGpPct">68.0% contribution</div>
+          </div>
+          <div class="stat-box danger" id="delBox">
+            <div class="stat-label">Delivery Net Contribution</div>
+            <div class="stat-big c-coral" id="delGp">RM 6.13</div>
+            <div class="stat-sub" id="delGpPct">24.2% net before rent &amp; labour</div>
+          </div>
+        </div>
+
+        <table class="ledger">
+          <tr><td>Delivery Menu Price</td><td id="lDelPrice">RM 25.30</td></tr>
+          <tr><td>Direct Food Cost (COGS)</td><td class="c-coral" id="lFood">- RM 7.04</td></tr>
+          <tr><td>Packaging &amp; Cutlery</td><td class="c-coral" id="lPack">- RM 1.40</td></tr>
+          <tr><td>Platform Commission + 8% SST</td><td class="c-coral" id="lComm">- RM 8.20</td></tr>
+          <tr><td>Merchant Promo Co-Fund</td><td class="c-coral" id="lPromo">- RM 2.53</td></tr>
+          <tr class="total"><td>Net Contribution Left for Rent, Staff &amp; Profit</td><td id="lNet">RM 6.13</td></tr>
+        </table>
+
+        <div class="callout">
+          <div class="callout-title">Breakeven Delivery Price Fix</div>
+          <div class="callout-body" id="breakevenMsg">
+            To keep your exact RM 14.96 dine-in profit, price this dish at RM 40.66 on delivery (or trim promo co-fund + optimize portion/packaging).
+          </div>
+        </div>
+
+        <div class="stat-box" style="margin-bottom: 18px;">
+          <div class="stat-label">Silent Margin Gap vs. Dine-In (Across Selected Outlets)</div>
+          <div class="stat-big c-coral" id="chainLeak">RM 15,894 / mo</div>
+          <div class="stat-sub" id="chainLeakYr">RM 190,728 / year in lower delivery contribution before fixed overhead</div>
+        </div>
+
+        <div class="cta-panel" id="ctaPanel">
+          <h3 id="ctaTitle">Running 2–5 Outlets? Audit All 22 Silent Margin Leaks in 10 Days.</h3>
+          <p id="ctaBody">Delivery commission is only Leak #1. InsourceData plugs read-only into your 90-day POS, supplier invoice &amp; AutoCount CSVs to surface hidden supplier price creep, dock-short POs, and unlogged outlet wastage.</p>
+          <div class="cta-actions">
+            <a class="cta-pill" href="https://ig.me/m/kitchenmarginlab.my" target="_blank" rel="noopener noreferrer" id="ctaBtn">DM "LEAK" to @kitchenmarginlab.my →</a>
+            <button type="button" class="cta-secondary" id="copySummaryBtn" onclick="copySummary()">Copy my numbers for DM</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span>@KITCHENMARGINLAB.MY · MALAYSIA F&amp;B UNIT ECONOMICS</span>
+      <span>POWERED BY INSOURCEDATA · ZERO CLIENT DATA STORED</span>
+    </footer>
+  </div>
+
+  <script>
+    const PRESETS = {
+      cafe: { dinePrice: 22.0, foodCostPct: 32, markupPct: 15, commPct: 30, promoPct: 10, packRm: 1.4, monthlyQty: 450 },
+      chicken: { dinePrice: 18.5, foodCostPct: 36, markupPct: 12, commPct: 30, promoPct: 12, packRm: 1.6, monthlyQty: 700 },
+      coffee: { dinePrice: 14.0, foodCostPct: 24, markupPct: 15, commPct: 28, promoPct: 10, packRm: 1.1, monthlyQty: 600 },
+    };
+
+    function applyPreset(key, btn) {
+      const p = PRESETS[key];
+      document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById("dinePrice").value = p.dinePrice.toFixed(2);
+      document.getElementById("foodCostPct").value = p.foodCostPct;
+      document.getElementById("markupPct").value = p.markupPct;
+      document.getElementById("commPct").value = p.commPct;
+      document.getElementById("promoPct").value = p.promoPct;
+      document.getElementById("packRm").value = p.packRm.toFixed(2);
+      document.getElementById("monthlyQty").value = p.monthlyQty;
+      calc();
+    }
+
+    function fmt(n) {
+      const sign = n < 0 ? "-" : "";
+      return `${sign}RM ${Math.abs(n).toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function calc() {
+      const dinePrice = Math.max(0.5, parseFloat(document.getElementById("dinePrice").value) || 0);
+      const outlets = parseInt(document.getElementById("outlets").value, 10) || 1;
+      const foodCostPct = parseFloat(document.getElementById("foodCostPct").value) || 0;
+      const markupPct = parseFloat(document.getElementById("markupPct").value) || 0;
+      const commPct = parseFloat(document.getElementById("commPct").value) || 0;
+      const promoPct = parseFloat(document.getElementById("promoPct").value) || 0;
+      const packRm = Math.max(0, parseFloat(document.getElementById("packRm").value) || 0);
+      const monthlyQty = Math.max(1, parseFloat(document.getElementById("monthlyQty").value) || 0);
+
+      const foodCostRm = dinePrice * (foodCostPct / 100);
+      const dineGp = dinePrice - foodCostRm;
+      const dineGpPct = (dineGp / dinePrice) * 100;
+
+      const delPrice = dinePrice * (1 + markupPct / 100);
+      const effCommRate = (commPct / 100) * 1.08; // 8% SST on platform commission
+      const commRm = delPrice * effCommRate;
+      const promoRm = delPrice * (promoPct / 100);
+      const delGp = delPrice - foodCostRm - packRm - commRm - promoRm;
+      const delGpPct = (delGp / delPrice) * 100;
+
+      // Breakeven delivery price to equal dineGp
+      const keepRate = 1 - effCommRate - promoPct / 100;
+      const breakevenPrice = keepRate > 0.05 ? (dineGp + foodCostRm + packRm) / keepRate : null;
+      const breakevenMarkup = breakevenPrice ? ((breakevenPrice / dinePrice) - 1) * 100 : null;
+
+      // Gap per dish vs dine-in
+      const gapPerDish = Math.max(0, dineGp - delGp);
+      const chainMo = gapPerDish * monthlyQty * outlets;
+      const chainYr = chainMo * 12;
+
+      document.getElementById("foodCostPctVal").textContent = `${foodCostPct}% (${fmt(foodCostRm)})`;
+      document.getElementById("markupPctVal").textContent = `+${markupPct}% (${fmt(delPrice)})`;
+      document.getElementById("commPctVal").textContent = `${commPct}% (+8% SST = ${(effCommRate * 100).toFixed(1)}% eff.)`;
+      document.getElementById("promoPctVal").textContent = `${promoPct}% (${fmt(promoRm)})`;
+
+      document.getElementById("dineGp").textContent = fmt(dineGp);
+      document.getElementById("dineGpPct").textContent = `${dineGpPct.toFixed(1)}% contribution`;
+
+      const delBox = document.getElementById("delBox");
+      const delGpEl = document.getElementById("delGp");
+      const statusBadge = document.getElementById("statusBadge");
+      delGpEl.textContent = fmt(delGp);
+      document.getElementById("delGpPct").textContent = `${delGpPct.toFixed(1)}% left for rent, staff & profit`;
+
+      if (delGpPct < 30) {
+        delBox.className = "stat-box danger";
+        delGpEl.className = "stat-big c-coral";
+        statusBadge.className = "c-coral";
+        statusBadge.textContent = delGp <= 0 ? "NEGATIVE MARGIN" : "BLEEDING MARGIN";
+      } else {
+        delBox.className = "stat-box good";
+        delGpEl.className = "stat-big c-sage";
+        statusBadge.className = "c-sage";
+        statusBadge.textContent = "HEALTHY BUFFER";
+      }
+
+      document.getElementById("lDelPrice").textContent = fmt(delPrice);
+      document.getElementById("lFood").textContent = `- ${fmt(foodCostRm)}`;
+      document.getElementById("lPack").textContent = `- ${fmt(packRm)}`;
+      document.getElementById("lComm").textContent = `- ${fmt(commRm)}`;
+      document.getElementById("lPromo").textContent = `- ${fmt(promoRm)}`;
+      const lNet = document.getElementById("lNet");
+      lNet.textContent = fmt(delGp);
+      lNet.className = delGpPct < 30 ? "c-coral" : "c-sage";
+
+      if (breakevenPrice) {
+        document.getElementById("breakevenMsg").textContent =
+          `To match your ${fmt(dineGp)} dine-in profit, delivery price must be ${fmt(breakevenPrice)} (+${breakevenMarkup.toFixed(0)}% markup)—or cut promo co-fund and bundle high-margin drinks/add-ons.`;
+      } else {
+        document.getElementById("breakevenMsg").textContent =
+          `Commission + promo co-fund exceeds 95% of delivery revenue—this discount structure is mathematically unprofitable at any price.`;
+      }
+
+      document.getElementById("chainLeak").textContent = `${fmt(chainMo)} / mo`;
+      document.getElementById("chainLeakYr").textContent = `${fmt(chainYr)} / year across ${outlets} outlet${outlets > 1 ? "s" : ""} vs. equivalent dine-in contribution`;
+
+      // Smart ICP segmentation CTA (1 outlet = follow IG; >=2 outlets = IG DM Tier 1 Diagnostic)
+      const ctaTitle = document.getElementById("ctaTitle");
+      const ctaBody = document.getElementById("ctaBody");
+      const ctaBtn = document.getElementById("ctaBtn");
+      const copyBtn = document.getElementById("copySummaryBtn");
+      const outletsSelect = document.getElementById("outlets");
+      const outletsLabel = outletsSelect.options[outletsSelect.selectedIndex].text.split(" (")[0];
+
+      window.__kmlSummary = `LEAK — ${outletsLabel} | ${fmt(dinePrice)} dine-in dish (${foodCostPct}% COGS) -> ${fmt(delGp)} delivery net (${delGpPct.toFixed(1)}%) | ~${fmt(chainMo)}/mo delivery margin gap vs dine-in. Interested in the 10-day Margin Leak Diagnostic.`;
+
+      if (outlets === 1) {
+        ctaTitle.textContent = "Single-Outlet Owner? Save Our Weekly MY F&B Math Breakdowns.";
+        ctaBody.textContent = "Follow @kitchenmarginlab.my on Instagram & Threads for weekly Malaysian P&L teardowns, supplier invoice traps, and menu-engineering cheat sheets.";
+        ctaBtn.textContent = "Follow @kitchenmarginlab.my →";
+        ctaBtn.href = "https://www.instagram.com/kitchenmarginlab.my/";
+        copyBtn.style.display = "none";
+      } else {
+        ctaTitle.textContent = `Running ${outletsLabel}? Audit All 22 Silent Margin Leaks in 10 Days.`;
+        ctaBody.textContent = "Delivery commission is only Leak #1. InsourceData plugs read-only into your 90-day POS, supplier invoice & AutoCount CSVs to surface supplier price creep, dock-short POs, and unlogged outlet wastage (RM 3,500–7,500 sprint, 100% credited to retainer).";
+        ctaBtn.textContent = 'DM "LEAK" to @kitchenmarginlab.my →';
+        ctaBtn.href = "https://ig.me/m/kitchenmarginlab.my";
+        copyBtn.style.display = "inline-block";
+      }
+    }
+
+    function copySummary() {
+      const btn = document.getElementById("copySummaryBtn");
+      const text = window.__kmlSummary || "LEAK";
+      const onDone = () => {
+        const prev = btn.textContent;
+        btn.textContent = "Copied — paste in IG DM ✓";
+        setTimeout(() => { btn.textContent = prev; }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onDone).catch(() => {
+          window.prompt("Copy this summary and paste into Instagram DM:", text);
+        });
+      } else {
+        window.prompt("Copy this summary and paste into Instagram DM:", text);
+      }
+    }
+
+    calc();
+  </script>
+</body>
+</html>
